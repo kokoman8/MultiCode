@@ -1,13 +1,13 @@
 {
   "name": "switchboard",
   "productName": "MultiCode",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A Windows workspace for Claude Code and Codex CLI.",
   "private": true,
   "type": "module",
   "main": "./out/main/index.js",
   "author": "jonas",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-only",
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",

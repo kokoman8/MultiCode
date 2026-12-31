@@ -22,7 +22,7 @@ Chat history and settings can contain local paths, code and messages. Tools, bro
 
 ## Setup, updates and preferences
 
-These features are in the source build after 0.1.1. Install the first updater-enabled release manually.
+Install [0.1.2](https://github.com/kokoman8/MultiCode/releases/tag/v0.1.2) manually to enable future update checks. This Windows build is unsigned.
 
 - **Settings > Setup** checks installed CLIs and logins. The guide opens automatically with a new profile.
 - **Settings > App > Check for updates** looks for a newer stable Windows release. Turn on automatic checks for a notification at startup or during daily checks. Choose **Download and install**, finish active work, then confirm. Reopen MultiCode from Start after installation.
@@ -59,6 +59,10 @@ codex.cmd login
 ```
 
 Finish in the browser. Under **Settings → ChatGPT**, click **Check again**. If detection fails, run `where.exe codex` and check that the npm folder is on your Windows PATH.
+
+## Quote a reply
+
+Select text and click **Quote**. Type beside the selection and press Enter to attach your reply to the draft. Shift+Enter adds a line. Click a card to edit it or use its cross to remove it. Send when ready.
 
 ## What changes compared with Claude Desktop?
 
@@ -107,3 +111,7 @@ To build your own installer, stop the dev process and run `npm.cmd run dist`. Lo
 I’m looking for people to try a fresh install, bring a real project through a few everyday tasks and tell me where things get confusing. Reports from different Windows setups are especially helpful. [See the testing guide](CONTRIBUTING.md) for reproducible examples and ways to contribute without sharing private data.
 
 MultiCode is an independent community project with no affiliation to Anthropic, OpenAI or Google.
+
+## License
+
+Copyright (c) 2026 kokoman8. MultiCode source is licensed under the [GNU General Public License version 3 only](LICENSE), without warranty. Third-party dependencies and external CLIs retain their own terms, including the [Claude Agent SDK](https://code.claude.com/docs/en/legal-and-compliance).

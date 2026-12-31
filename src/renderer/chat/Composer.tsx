@@ -1,3 +1,4 @@
+import { QuoteCards } from './Quote.tsx'
 // The message box: text, attachments, the / and @ lists, suggestions.
 import { ArrowUp, Bot, File, Folder, Mic, Paperclip, Plus, Puzzle, Shield, Slash, Square } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -7,7 +8,7 @@ import type { Attachment, PermissionMode } from '../../shared/types.ts'
 import { call } from '../lib/api.ts'
 import { runCommand, type Place } from '../lib/commands.ts'
 import { attempt, go, notify, openDialog, useApp } from '../state/app.ts'
-import { attach, chatOf, clearDraft, draftOf, registerBox, sendNow, setDraft, useDraft } from '../state/chats.ts'
+import { withQuotes, attach, chatOf, clearDraft, draftOf, registerBox, sendNow, setDraft, useDraft } from '../state/chats.ts'
 import { IconButton } from '../ui/basics.tsx'
 import { openMenu, type MenuItem } from '../ui/menu.tsx'
 import { baseName, cx, dirName, fuzzy, useDebounced, useLatest } from '../lib/util.ts'
@@ -104,12 +105,12 @@ export function Composer({ draftKey, place, placeholder, running, suggestion, mo
   const past = useRef(-1)
   const suggestions = useApp((s) => s.settings.suggestions)
   const caps = useCapabilities(place.provider, place.cwd)
-  const { text, attachments } = draft
+  const { text, attachments, quotes = [] } = draft
   const trigger = triggerAt(text, caret)
   const triggerKey = trigger ? `${trigger.kind}${trigger.from}` : undefined
   const open = trigger !== undefined && closed !== triggerKey
   const choices = useChoices(open ? trigger : undefined, place, caps)
-  const ghost = suggestions && suggestion && !text && attachments.length === 0 && !running ? suggestion : undefined
+  const ghost = suggestions && suggestion && !text && attachments.length === 0 && !quotes.length && !running ? suggestion : undefined
 
   useEffect(() => registerBox(draftKey, () => area.current?.focus()), [draftKey])
   useEffect(() => {
@@ -131,11 +132,11 @@ export function Composer({ draftKey, place, placeholder, running, suggestion, mo
 
   const submit = (value = draftOf(draftKey).text, now_ = false): void => {
     const now = draftOf(draftKey)
-    if (!value.trim() && now.attachments.length === 0) return
+    if (!value.trim() && now.attachments.length === 0 && !now.quotes?.length) return
     if (blocked) return notify({ tone: 'warning', text: blocked })
     clearDraft(draftKey)
     past.current = -1
-    void runCommand(value.trim(), now.attachments, { ...place, draftKey }, now_ && running && onSendNow ? onSendNow : onSend)
+    void runCommand(withQuotes(value, now.quotes), now.attachments, { ...place, draftKey }, now_ && running && onSendNow ? onSendNow : onSend)
   }
 
   const take = (choice: Choice, enter: boolean): void => {
@@ -164,7 +165,7 @@ export function Composer({ draftKey, place, placeholder, running, suggestion, mo
       return setText(`${text.slice(0, from)}\n${text.slice(to)}`, from + 1)
     }
     if (e.key === 'Enter' && e.ctrlKey && !e.shiftKey && running && place.chatId) {
-      if (text.trim() || attachments.length) return e.preventDefault(), submit(undefined, true)
+      if (text.trim() || attachments.length || quotes.length) return e.preventDefault(), submit(undefined, true)
       const waiting = chatOf(place.chatId)?.timeline.items.find((i) => i.type === 'user' && i.queued)
       if (waiting) return e.preventDefault(), void sendNow(place.chatId, waiting.id)
     }
@@ -218,12 +219,13 @@ export function Composer({ draftKey, place, placeholder, running, suggestion, mo
     ], { side: 'top', align: 'start', label: 'Add', width: 280 })
   }
 
-  const ready = (text.trim() !== '' || attachments.length > 0) && !blocked
+  const ready = (text.trim() !== '' || attachments.length > 0 || quotes.length > 0) && !blocked
   return (
     <div className="composer-wrap">
       {voice && place.chatId && <Conversation id={place.chatId} end={() => setVoice(false)} />}
       {open && choices.length > 0 && <ChoiceList choices={choices} at={Math.min(at, choices.length - 1)} onAt={setAt} onPick={(c) => take(c, true)} label={trigger.kind === 'command' ? 'Commands' : 'Files and subagents'} below={tall === true} />}
       <div className={cx('composer', tall && 'tall')} onPointerDown={(e) => e.target === e.currentTarget && (e.preventDefault(), area.current?.focus())}>
+        {quotes.length > 0 && <QuoteCards chatId={draftKey} quotes={quotes} />}
         {attachments.length > 0 && (
           <div className="attachments">
             {attachments.map((a, n) => <AttachmentChip key={`${a.path ?? a.name}${n}`} item={a} onRemove={() => setDraft(draftKey, { attachments: attachments.filter((_, m) => m !== n) })} />)}

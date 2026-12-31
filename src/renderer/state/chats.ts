@@ -112,11 +112,14 @@ export const findTool = (id: string, toolId: string): ToolItem | undefined => {
 
 // ---------------------------------------------------------------- drafts
 
+export interface QuoteReply { id: string; source: string; reply: string }
+
 export interface Draft {
+  quotes?: QuoteReply[]
   text: string
   attachments: Attachment[]
 }
-const noDraft: Draft = { text: '', attachments: [] }
+const noDraft: Draft = { quotes: [], text: '', attachments: [] }
 
 export const useDrafts = create<Record<string, Draft>>()(() => recall<Record<string, Draft>>('drafts', {}))
 export const draftOf = (key: string): Draft => useDrafts.getState()[key] ?? noDraft
@@ -131,7 +134,7 @@ export function setDraft(key: string, patch: Partial<Draft>): void {
   saving = setTimeout(() => {
     // Only the drafts of this window; another one may be typing in another chat.
     const others = Object.entries(recall<Record<string, Draft>>('drafts', {})).filter(([id]) => !typedIn.has(id))
-    const mine = [...typedIn].map((id) => [id, draftOf(id)] as const).filter(([, d]) => d.text.trim() || d.attachments.length)
+    const mine = [...typedIn].map((id) => [id, draftOf(id)] as const).filter(([, d]) => d.text.trim() || d.attachments.length || d.quotes?.length)
     keep('drafts', Object.fromEntries([...others, ...mine].slice(-60)))
     typedIn.clear()
   }, 400)
@@ -149,12 +152,9 @@ export function insertText(key: string, text: string): void {
   focusBox(key)
 }
 
-/** Puts a quote into the message box, ready for my answer below it. */
-export function quoteText(key: string, text: string): void {
-  const quote = text.trim().split(/\r?\n/).map((line) => `> ${line}`.trimEnd()).join('\n')
-  const before = draftOf(key).text.replace(/\s+$/, '')
-  setDraft(key, { text: `${before ? `${before}\n\n` : ''}${quote}\n\n` })
-  focusBox(key)
+export function withQuotes(text: string, quotes: QuoteReply[] = []): string {
+  const blocks = quotes.map(q => q.source.split(/\r?\n/).map(line => '> ' + line).join('\n') + '\n\n' + q.reply)
+  return [...blocks, text.trim()].filter(Boolean).join('\n\n')
 }
 
 const boxes = new Map<string, () => void>()

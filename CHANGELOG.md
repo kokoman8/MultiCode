@@ -1,6 +1,11 @@
 # MultiCode changelog
 
-## Unreleased
+## 0.1.2
+
+[Windows release](https://github.com/kokoman8/MultiCode/releases/tag/v0.1.2) (unsigned)
+
+- License MultiCode under GPL-3.0-only.
+- Reply beside selected text and attach multiple editable quote cards to a draft.
 
 - Open Setup on first launch, detect Claude Code, Codex and cswap, and check provider logins.
 - Check for Windows releases on demand or opt into automatic checks. Download the installer inside MultiCode and confirm before quitting.

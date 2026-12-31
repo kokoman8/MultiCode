@@ -2125,3 +2125,52 @@ pre.command-output {
 .chat-body.compact .chat-foot {
   width: calc(100% - 20px);
 }
+
+.quote-editor {
+  position: fixed;
+  z-index: 1000;
+  width: min(360px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 12px;
+  background: var(--menu);
+  border: 1px solid var(--menu-line);
+  box-shadow: var(--shadow-soft);
+  border-radius: 14px;
+}
+.quote-editor header, .quote-editor footer, .quote-cards > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.quote-editor header { font-weight: 600 }
+.quote-editor blockquote {
+  margin: 8px 0 12px;
+  padding: 3px 10px;
+  border-left: 3px solid #6699d6;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 90px;
+  overflow: auto;
+}
+.quote-editor textarea {
+  width: 100%;
+  field-sizing: content;
+  min-height: 70px;
+  max-height: 180px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  resize: none;
+  border: none;
+  outline: none;
+}
+.quote-editor footer { margin-top: 8px; color: var(--muted) }
+.quote-editor footer button { background: #2867b2; color: white; padding: 6px 12px; border-radius: 8px }
+.quote-editor footer button:disabled { opacity: .5 }
+.quote-cards { max-height: 155px; overflow: auto; margin: 6px; display: grid; gap: 5px; min-width: 0 }
+.quote-cards > div { background: var(--hover-soft); padding: 7px 10px; border-radius: 9px; min-width: 0 }
+.quote-cards > div > button:first-of-type { display: grid; gap: 3px; flex: 1; min-width: 0; text-align: left }
+.quote-cards small { color: var(--muted) }
+.quote-cards > div:hover { background: var(--hover) }

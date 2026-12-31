@@ -2,6 +2,8 @@
 appId: dev.jonas.switchboard
 productName: MultiCode
 directories: { output: release, buildResources: build }
+extraResources:
+  - { from: LICENSE, to: LICENSE-MultiCode.txt }
 files:
   - out/**
   - package.json
