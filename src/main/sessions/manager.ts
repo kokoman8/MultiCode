@@ -119,6 +119,9 @@ export class Manager {
   private readonly host: ManagerHost
   private readonly media: MediaStore
   private readonly log: OwnLog
+  // A window can retain its transcript after an idle chat is evicted. Leave a
+  // sequence gap on recreation so that window requests a fresh snapshot.
+  private highestSeq = 0
   private readonly chats = new Map<string, Chat>()
   private rowsTimer: NodeJS.Timeout | undefined
   private readonly sweep: NodeJS.Timeout
@@ -161,7 +164,7 @@ export class Manager {
     const chat: Chat = {
       id,
       timeline: emptyTimeline(),
-      seq: 0,
+      seq: this.highestSeq + 1,
       more: false,
       own: [],
       waiting: new Map(),
@@ -321,6 +324,7 @@ export class Manager {
     chat.ops = []
     chat.patch = {}
     chat.seq++
+    this.highestSeq = Math.max(this.highestSeq, chat.seq)
     this.host.emit('session', { id: chat.id, seq: chat.seq, ...(ops.length ? { ops } : {}), ...(Object.keys(patch).length ? { state: patch } : {}) })
   }
 

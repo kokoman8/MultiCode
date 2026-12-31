@@ -4,6 +4,7 @@
 
 [Windows release](https://github.com/kokoman8/MultiCode/releases/tag/v0.1.2) (unsigned)
 
+- Refresh live messages and working indicators when an unfocused chat resumes after idle cleanup.
 - License MultiCode under GPL-3.0-only.
 - Reply beside selected text and attach multiple editable quote cards to a draft.
 
