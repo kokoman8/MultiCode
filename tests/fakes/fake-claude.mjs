@@ -486,7 +486,7 @@ const ACTS = {
     })
     await turn.say('The subagent found `package.json`.')
   },
-  async background(turn) {
+  async background(turn, rest) {
     allowed = [...allowed, 'Bash']
     const task_id = `b${randomUUID().slice(0, 8)}`
     let used
@@ -500,7 +500,14 @@ const ACTS = {
       if (!tasks.delete(task_id)) return
       emit({ type: 'system', subtype: 'task_notification', task_id, tool_use_id: used, status, output_file: '', summary: `Watch the build ${status}`, task_type: 'local_bash' })
     }
-    const timer = setTimeout(() => end('completed'), Number(process.env.FAKE_BACKGROUND ?? 20_000))
+    const timer = setTimeout(async () => {
+      end('completed')
+      if (rest === 'resume') {
+        await new Promise(resolve => setTimeout(resolve, 300))
+        await new Turn().say('Checked the final output.')
+        emit({ type: 'result', subtype: 'success', is_error: false, result: 'Checked the final output.', duration_ms: 400, duration_api_ms: 1, num_turns: 1, total_cost_usd: 0, usage, modelUsage: {}, permission_denials: [] })
+      }
+    }, Number(process.env.FAKE_BACKGROUND ?? 20_000))
     tasks.set(task_id, end)
     await turn.say('The build is being watched in the background.')
   },

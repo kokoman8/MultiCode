@@ -151,7 +151,7 @@ export function Transcript({ chat, view, children }: { chat: Chat; view: ViewMod
 
 /** Line under a running turn: what happens now, for how long, and the task list. */
 function Working({ state }: { state: SessionState }): ReactNode {
-  const running = state.status === 'running' || state.status === 'starting'
+  const running = state.waitingForTasks || state.status === 'running' || state.status === 'starting'
   const now = useNow(running ? 1000 : 3_600_000)
   const [open, setOpen] = useState(true)
   const last = state.lastTurn
@@ -165,7 +165,7 @@ function Working({ state }: { state: SessionState }): ReactNode {
     <div className="working">
       {waits ? <div className="working-line waits" role="status"><StatusIcon mark="waiting" size={16} /><span>Waits for you</span></div> : <div className="working-line" role="status" aria-live="off">
         <StatusIcon mark="working" size={18} />
-        <span className="shimmer">{activity?.label ?? (state.status === 'starting' ? 'Starting' : 'Working')}</span>
+        <span className="shimmer">{activity?.label ?? (state.waitingForTasks ? 'Working in the background' : state.status === 'starting' ? 'Starting' : 'Working')}</span>
         {facts && <span className="muted">{facts}</span>}
       </div>}
       {state.todos.length > 0 && (

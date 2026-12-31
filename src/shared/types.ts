@@ -375,6 +375,7 @@ export interface SessionState {
   error?: string
   hasThinking?: boolean
   /** Set after a turn that ended by itself, until the next one starts. */
+  waitingForTasks?: boolean
   lastTurn?: { ms: number }
   costUsd?: number
 }

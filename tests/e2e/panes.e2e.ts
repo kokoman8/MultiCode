@@ -334,7 +334,8 @@ describe('what panes show', () => {
   })
 
   test('P14 background work is listed, opens and stops', async () => {
-    await w.ask('background')
+    await w.send('background')
+    await w.page.getByText('Working in the background').waitFor()
     await button('Open a pane').click()
     await w.pick('Background tasks')
     const task = body('tasks').locator('.agent-card', { hasText: 'Watch the build' })

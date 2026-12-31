@@ -83,6 +83,8 @@ interface Waiting {
 interface Chat {
   id: string
   turnAt?: number
+  deferredFinish?: () => void
+  finishTimer?: ReturnType<typeof setTimeout>
   /** I pressed stop before the process was ready. */
   stopSoon?: boolean
   timeline: Timeline
@@ -134,7 +136,7 @@ export class Manager {
 
   row(meta: SessionMeta): SessionRow {
     const chat = this.chats.get(meta.id)
-    const status = chat ? (chat.state.pending.length ? 'waiting' : chat.state.status) : 'idle'
+    const status = chat ? (chat.state.pending.length ? 'waiting' : chat.state.waitingForTasks ? 'running' : chat.state.status) : 'idle'
     const first = chat?.state.pending[0]
     return { ...meta, status, ...(first ? { waitingFor: first.kind === 'question' ? first.questions[0]?.question : first.kind === 'plan' ? 'A plan is ready' : 'title' in first ? first.title : first.message } : {}) }
   }
@@ -301,6 +303,7 @@ export class Manager {
       }
     }
     if (state) {
+      if (state.live === false) this.cancelFinish(chat)
       const before = `${chat.state.status}${chat.state.pending.length}`
       Object.assign(chat.state, state)
       Object.assign(chat.patch, state)
@@ -357,6 +360,17 @@ export class Manager {
         if (!mine()) return
         if (patch.mode && patch.mode !== chat.state.mode && !chat.side) this.catalog.change(chat.id, (e) => (e.mode = patch.mode!))
         this.push(chat, undefined, patch)
+        if (patch.background && chat.deferredFinish) {
+          clearTimeout(chat.finishTimer)
+          // The CLI can send task completion just before its automatic follow-up.
+          if (!patch.background.some(t => t.status === 'running')) {
+            chat.finishTimer = setTimeout(() => {
+              const finish = chat.deferredFinish
+              this.cancelFinish(chat)
+              if (this.chats.get(chat.id) === chat && mine()) finish?.()
+            }, 2000)
+          }
+        }
       },
       ask: (request, signal) => this.ask(chat, request, signal),
       nativeId: (id) => {
@@ -375,7 +389,8 @@ export class Manager {
       },
       consumed: (uuids) => this.consumed(chat, uuids),
       turnStarted: () => {
-        chat.turnAt = Date.now()
+        if (!chat.deferredFinish) chat.turnAt = Date.now()
+        this.cancelFinish(chat)
         this.push(chat, undefined, { lastTurn: undefined })
         this.changed()
       },
@@ -695,12 +710,33 @@ export class Manager {
     if (ops.length) this.push(chat, ops)
   }
 
+  private cancelFinish(chat: Chat): void {
+    clearTimeout(chat.finishTimer)
+    delete chat.finishTimer
+    delete chat.deferredFinish
+    if (chat.state.waitingForTasks) {
+      this.push(chat, undefined, { waitingForTasks: false })
+      this.changed()
+    }
+  }
+
   private async turnEnded(chat: Chat, provider: Provider, result: Parameters<EngineEvents['turnEnded']>[0]): Promise<void> {
     chat.active = Date.now()
     if (provider === 'codex') await this.saveOwn(chat)
-    if (result.ok && !result.stopped && chat.turnAt) this.push(chat, undefined, { lastTurn: { ms: Date.now() - chat.turnAt } })
     if (result.costUsd !== undefined) this.push(chat, undefined, { costUsd: result.costUsd })
     if (result.models && !chat.side) this.host.cost(this.catalog.get(chat.id)?.claudeId ?? chat.id, result.models)
+    // Record usage per CLI result, but only finish the chat after its work settles.
+    if (result.ok && !result.stopped && chat.state.background.some(t => t.status === 'running')) {
+      chat.deferredFinish = () => this.finishTurn(chat, provider, result)
+      this.push(chat, undefined, { waitingForTasks: true })
+      this.changed()
+      return
+    }
+    this.finishTurn(chat, provider, result)
+  }
+
+  private finishTurn(chat: Chat, provider: Provider, result: Parameters<EngineEvents['turnEnded']>[0]): void {
+    if (result.ok && !result.stopped && chat.turnAt) this.push(chat, undefined, { lastTurn: { ms: Date.now() - chat.turnAt } })
     const last = [...chat.timeline.items].reverse().find((i) => i.type === 'text' || i.type === 'notice')
     if (result.error) {
       const shown = last?.type === 'notice' && last.tone === 'error' ? `${last.text} ${last.detail ?? ''}` : ''
