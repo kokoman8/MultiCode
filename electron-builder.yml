@@ -1,0 +1,29 @@
+# The installer: for my Windows user only, without administrator rights.
+appId: dev.jonas.switchboard
+productName: MultiCode
+directories: { output: release, buildResources: build }
+files:
+  - out/**
+  - package.json
+  - build/icon.ico
+  - build/tray.png
+  - '!node_modules/node-pty/{deps,src,scripts,third_party,typings,binding.gyp,build}/**'
+  - '!node_modules/node-pty/prebuilds/{darwin-*,win32-arm64}/**'
+  - '!**/*.{pdb,map}'
+electronDist: node_modules/electron/dist
+asarUnpack: node_modules/node-pty/**
+# node-pty brings its own ready-made programs.
+npmRebuild: false
+publish: null
+win:
+  target: [{ target: nsis, arch: x64 }]
+  icon: build/icon.ico
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  shortcutName: MultiCode
+  runAfterFinish: false
+  deleteAppDataOnUninstall: false
+  artifactName: MultiCode-Setup-${version}.${ext}

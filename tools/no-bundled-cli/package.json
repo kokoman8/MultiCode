@@ -1,0 +1,7 @@
+{
+  "name": "@anthropic-ai/claude-agent-sdk-win32-x64",
+  "version": "0.3.358",
+  "description": "Intentionally empty. Switchboard always runs the Claude Code CLI already installed on this PC, so the SDK's bundled copy is not needed.",
+  "license": "UNLICENSED",
+  "private": true
+}

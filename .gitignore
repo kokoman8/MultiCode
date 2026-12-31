@@ -1,0 +1,11 @@
+node_modules/
+out/
+dist/
+release/
+*.log
+.env*
+# Private material must never enter this repository
+Reference Images/
+screenshots/
+test-output/
+*.jsonl
