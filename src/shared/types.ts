@@ -558,6 +558,8 @@ export interface Environment {
 }
 
 export interface Settings {
+  checkUpdates?: boolean
+  setupSeen?: boolean
   theme: 'system' | 'light' | 'dark'
   uiFont: 'system' | 'dyslexic' | 'mono'
   replyFont: 'sans' | 'serif' | 'mono'

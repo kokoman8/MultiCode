@@ -37,6 +37,7 @@ const environment = z.object({
 })
 const settings = z
   .object({
+    checkUpdates: z.boolean(), setupSeen: z.boolean(),
     theme: z.enum(['system', 'light', 'dark']), uiFont: z.enum(['system', 'dyslexic', 'mono']), replyFont: z.enum(['sans', 'serif', 'mono']),
     codeFont: short, codeTheme: z.enum(['auto', 'github', 'contrast']), transcriptWidth: z.enum(['narrow', 'wide', 'full']),
     zoom: z.number().min(0.5).max(3), motion: z.enum(['system', 'on', 'off']), contrast: z.enum(['normal', 'high']),
@@ -52,6 +53,15 @@ const settings = z
   })
   .partial()
 
+// Only portable preferences. Never restore executable paths or enable tools, account changes or permissions.
+const portable = settings.omit({
+  checkUpdates: true, setupSeen: true, allowBypass: true, editor: true, worktreeLocation: true,
+  scratchLocation: true, desktopTools: true, browserTools: true, autoSwitch: true,
+  startWithWindows: true, autoArchive: true, autoSave: true, keepCookies: true
+})
+export const preferences = z.object({ format: z.literal('MultiCode/preferences/1'), settings: portable })
+export const restorePreferences = z.object({ format: z.literal('MultiCode/preferences/1'), settings: portable.strict() }).strict()
+
 type Schemas = { [K in CallName]: z.ZodType<In<K>, unknown> }
 
 /** zod reads `key?: T` as `T | undefined`, which the strict types tell apart; at run time it is the same. */
@@ -63,6 +73,7 @@ export const SCHEMAS: Schemas = {
   'window.open': as(z.object({ sessionId: id, pane: short.optional() })),
   'window.viewing': as(z.object({ ids: z.array(id).max(20), focused: id.optional() })),
   'window.dockPane': as(z.object({ sessionId: id, pane: short })),
+  'setup.check': none, 'updates.check': none, 'updates.install': none, 'settings.transfer': as(z.object({ action: z.enum(['backup','restore']) })),
   'settings.get': none, 'settings.set': as(settings),
   'env.list': none, 'env.values': as(z.object({ id })), 'env.save': as(z.object({ env: environment, values: z.record(z.string().max(200), z.string().max(20_000)) })), 'env.delete': as(z.object({ id })),
   'sessions.list': none,

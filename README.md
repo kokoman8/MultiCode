@@ -18,6 +18,16 @@ Another reason was the discovery of **Umber Finch**, a device inspection test in
 
 Chat history and settings can contain local paths, code and messages. Tools, browser previews, plugins, remote sessions and account helpers can make their own network requests. Only open projects you trust and check the proposed context before changing providers.
 
+[Privacy](PRIVACY.md) > [Changelog](CHANGELOG.md) > [Building and signing](docs/releases.md)
+
+## Setup, updates and preferences
+
+These features are in the source build after 0.1.1. Install the first updater-enabled release manually.
+
+- **Settings > Setup** checks installed CLIs and logins. The guide opens automatically with a new profile.
+- **Settings > App > Check for updates** looks for a newer stable Windows release. Turn on automatic checks for a notification at startup or during daily checks. Choose **Download and install**, finish active work, then confirm. Reopen MultiCode from Start after installation.
+- **Settings > App > Back up** saves portable preferences to JSON. On the other PC choose **Restore** and review the list before confirming. Sign in separately and configure paths and tool permissions on that PC.
+
 ## Get started
 
 Use **64-bit Windows on Intel or AMD**. Choose one provider or install both. Each needs its own eligible account.

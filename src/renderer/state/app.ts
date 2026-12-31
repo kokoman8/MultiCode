@@ -245,7 +245,23 @@ export async function connect(): Promise<void> {
   const [settings, list] = await Promise.all([call('settings.get'), call('sessions.list')])
   set({ settings })
   takeRows(list.rows, list.groups, list.ready)
-  void call('app.info').then((info) => set({ info }))
+  void call('app.info').then((info) => {
+    set({ info })
+    if (get().mode.chat) return
+    if (info.firstLaunch && !settings.setupSeen) {
+      openDialog({ kind: 'settings', page: 'setup' })
+      void saveSettings({ setupSeen: true })
+    }
+    if (info.testMode) return
+    const check = () => {
+      if (!get().settings.checkUpdates) return
+      void call('updates.check').then(version => {
+        if (version && get().settings.checkUpdates) notify({ tone: 'info', text: 'MultiCode ' + version + ' is available', detail: 'Open Settings > App to download and install.', sticky: true })
+      }).catch(() => {})
+    }
+    check()
+    setInterval(check, 24 * 60 * 60 * 1000)
+  })
   void call('accounts.get').then((accounts) => set({ accounts }))
   void call('codex.get', {}).then((codex) => set({ codex })).catch(() => {})
   void call('env.list').then((environments) => set({ environments }))

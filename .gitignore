@@ -3,6 +3,10 @@ out/
 dist/
 release/
 *.log
+*.pfx
+*.p12
+*.key
+*.pem
 .env*
 # Private material must never enter this repository
 Reference Images/

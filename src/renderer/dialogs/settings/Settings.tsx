@@ -6,6 +6,7 @@ import { Empty } from '../../ui/basics.tsx'
 import { DialogFrame } from '../../ui/dialog.tsx'
 import { cx, fuzzy } from '../../lib/util.ts'
 import { AppearancePage, AppPage, BrowserPage, ChatGptPage, CodePage, EnvironmentsPage, InstructionsPage, NotificationsPage, UsagePage, WellbeingPage } from './pages.tsx'
+import { Setup } from './Setup.tsx'
 import { Accounts } from '../../shell/AccountMenu.tsx'
 
 interface Page {
@@ -29,7 +30,8 @@ const PAGES: Page[] = [
   { id: 'environments', name: 'Environments', icon: Laptop, words: 'folder variables env', draw: () => <EnvironmentsPage /> },
   { id: 'browser', name: 'Browser', icon: Globe, words: 'links cookies sites approval tools desktop computer use windows apps', draw: () => <BrowserPage /> },
   { id: 'chatgpt', name: 'ChatGPT', icon: Bot, words: 'codex openai model effort', draw: () => <ChatGptPage /> },
-  { id: 'app', name: 'App', icon: Info, words: 'tray start windows version idle data folder about', draw: () => <AppPage /> },
+  { id: 'setup', name: 'Setup', icon: Laptop, words: 'install login sign in verify cli', draw: () => <Setup /> },
+  { id: 'app', name: 'App', icon: Info, words: 'tray start windows version idle data folder about updates backup restore', draw: () => <AppPage /> },
   { id: 'plugins', name: 'Plugins and skills', icon: Puzzle, words: 'marketplace install skills agents', leave: () => go({ page: 'plugins' }) },
   { id: 'mcp', name: 'MCP servers', icon: Plug, words: 'servers tools connect', leave: () => go({ page: 'mcp' }) },
   { id: 'import', name: 'Import from Claude', icon: Download, words: 'transfer chats groups', leave: () => go({ page: 'import' }) }

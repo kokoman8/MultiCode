@@ -1,4 +1,9 @@
 // What happens for each call from the interface.
+import { preferences, restorePreferences } from './shell/schemas.ts'
+import { latest, download } from './services/updates.ts'
+import { cleanEnv } from './env.ts'
+import { shell } from 'electron'
+import { readFile, unlink } from 'node:fs/promises'
 import { Dictation } from './services/dictation.ts'
 import { connectionCommand } from './services/connections.ts'
 import { existsSync } from 'node:fs'
@@ -69,6 +74,8 @@ const displayName = (): string => {
 }
 
 export function handlers(s: Services): Handlers {
+  const firstLaunch = !existsSync(join(s.dataFolder, 'settings.json'))
+  let updating = false
   const { manager, windows } = s
   const { catalog } = manager
   const meta = (id: string): NonNullable<ReturnType<typeof catalog.meta>> => {
@@ -123,7 +130,7 @@ export function handlers(s: Services): Handlers {
       const [claude, codex] = [await claudeVersion(), s.codex.get().version]
       return {
         version: app.getVersion(), electron: process.versions.electron ?? '', claudePath, claudeFound: existsSync(claudePath), cswapPath, dataFolder: s.dataFolder, home,
-        user: displayName(), testMode, ...(claude ? { claudeVersion: claude } : {}), ...(codex && codexCommand() ? { codexVersion: codex } : {})
+        user: displayName(), firstLaunch, testMode, ...(claude ? { claudeVersion: claude } : {}), ...(codex && codexCommand() ? { codexVersion: codex } : {})
       }
     },
     'app.openExternal': ({ url }) => openLink(url),
@@ -139,6 +146,61 @@ export function handlers(s: Services): Handlers {
       if (own && own !== windows.main) own.close()
     },
 
+    'setup.check': async () => {
+      const found = existsSync(claudePath)
+      const [auth, codex] = await Promise.all([
+        found ? run(claudePath, ['auth', 'status'], { env: cleanEnv(), timeout: 12000 }) : undefined,
+        s.codex.read(true)
+      ])
+      return {
+        claude: !auth ? 'missing' : auth.code === 0 ? 'ok' : auth.code === 1 ? 'signed-out' : 'error',
+        codex: codex.status, cswap: existsSync(cswapPath)
+      }
+    },
+    'settings.transfer': async ({ action }) => {
+      const filters = [{ name: 'MultiCode preferences', extensions: ['json'] }]
+      if (action === 'backup') {
+        const { filePath } = await dialog.showSaveDialog({ title: 'Back up preferences', defaultPath: 'MultiCode-preferences.json', filters })
+        if (!filePath) return 'Cancelled'
+        const data = preferences.parse({ format: 'MultiCode/preferences/1', settings: s.settings.get() })
+        await writeFile(filePath, JSON.stringify(data, null, 2))
+        return 'Preferences saved'
+      }
+      const { filePaths } = await dialog.showOpenDialog({ title: 'Restore preferences', filters, properties: ['openFile'] })
+      const file = filePaths[0]
+      if (!file) return 'Cancelled'
+      if ((await stat(file)).size > 65536) throw new Error('Preference file too large')
+      const data = restorePreferences.safeParse(JSON.parse(await readFile(file, 'utf8')))
+      if (!data.success || !Object.keys(data.data.settings).length) throw new Error('Invalid MultiCode preference backup')
+      const choice = await dialog.showMessageBox({ type: 'question', message: 'Replace these preferences?', detail: Object.keys(data.data.settings).join(', '), buttons: ['Restore','Cancel'], defaultId: 1, cancelId: 1 })
+      if (choice.response !== 0) return 'Cancelled'
+      s.settings.set(data.data.settings)
+      return 'Preferences restored'
+    },
+    'updates.check': async () => (await latest(app.getVersion()))?.next ?? null,
+    'updates.install': async () => {
+      if (testMode || !app.isPackaged || process.platform !== 'win32') throw new Error('Updates require an installed Windows build.')
+      if (updating) throw new Error('An update is already in progress.')
+      updating = true
+      try {
+        const asset = await latest(app.getVersion())
+        if (!asset) return 'Already up to date'
+        const file = await download(join(s.dataFolder, 'updates'), asset)
+        let launched = false
+        try {
+          const choice = await dialog.showMessageBox({ type: 'question', message: 'Quit and install MultiCode ' + asset.next + '?',
+            detail: 'GitHub SHA-256 verified. The installer may be unsigned. Close any running terminals before continuing. Reopen MultiCode from Start after installation.',
+            buttons: ['Quit and install', 'Cancel'], defaultId: 1, cancelId: 1 })
+          if (choice.response !== 0) return 'Cancelled'
+          if (manager.rows().rows.some(row => ['starting','running','waiting'].includes(row.status))) return 'Finish active chats before installing.'
+          const error = await shell.openPath(file)
+          if (error) throw new Error(error)
+          launched = true
+          s.quit()
+          return 'Installer started'
+        } finally { if (!launched) await unlink(file).catch(() => {}) }
+      } finally { updating = false }
+    },
     'settings.get': () => s.settings.get(),
     'settings.set': (change) => s.settings.set(change),
 

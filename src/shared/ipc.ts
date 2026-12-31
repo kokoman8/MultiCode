@@ -38,6 +38,7 @@ import type {
 } from './types.ts'
 
 export interface AppInfo {
+  firstLaunch: boolean
   version: string
   electron: string
   claudeVersion?: string
@@ -177,6 +178,10 @@ export interface Calls {
   'window.viewing': { in: { ids: string[]; focused?: string }; out: void }
   'window.dockPane': { in: { sessionId: string; pane: string }; out: void }
 
+  'setup.check': { in: void; out: { claude: string; codex: string; cswap: boolean } }
+  'updates.check': { in: void; out: string | null }
+  'updates.install': { in: void; out: string }
+  'settings.transfer': { in: { action: 'backup' | 'restore' }; out: string }
   'settings.get': { in: void; out: Settings }
   'settings.set': { in: Partial<Settings>; out: Settings }
 
@@ -344,7 +349,7 @@ const calls: Record<CallName, true> = {
   'voice.speak': true, 'voice.listen': true, 'voice.cancel': true,
   'app.info': true, 'app.openExternal': true, 'app.theme': true, 'app.quit': true,
   'window.open': true, 'window.viewing': true, 'window.dockPane': true,
-  'settings.get': true, 'settings.set': true,
+  'setup.check': true, 'updates.check': true, 'updates.install': true, 'settings.transfer': true, 'settings.get': true, 'settings.set': true,
   'env.list': true, 'env.values': true, 'env.save': true, 'env.delete': true,
   'sessions.list': true, 'sessions.create': true, 'sessions.open': true, 'sessions.older': true, 'sessions.send': true,
   'sessions.stop': true, 'sessions.sendNow': true, 'stats.chat': true, 'stats.all': true, 'sessions.decide': true, 'sessions.set': true, 'sessions.rename': true, 'sessions.pin': true,

@@ -1,4 +1,5 @@
 // The pages of the settings window.
+import { Maintenance } from './Setup.tsx'
 import { ExternalLink, FolderOpen, Monitor, Moon, Pencil, Plus, RefreshCw, Sun, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { effortName, VIEW_MODES } from '../../../shared/defaults.ts'
@@ -325,6 +326,7 @@ export function AppPage(): ReactNode {
       <Row label="Start with Windows"><Toggle label="Start with Windows" on={s.startWithWindows} onChange={(startWithWindows) => void saveSettings({ startWithWindows })} /></Row>
       <Row label="End the process of a quiet chat after" help="It starts again with your next message"><Select label="End the process of a quiet chat after" value={String(s.idleMinutes)} options={[5, 15, 30, 60, 0].map((m) => ({ id: String(m), label: m === 0 ? 'Never' : `${m} minutes` }))} onChange={(m) => void saveSettings({ idleMinutes: Number(m) })} /></Row>
       <Row label="Data folder" help={<span className="mono">{info?.dataFolder}</span>}><Button icon={ExternalLink} onClick={() => info && void openIn(undefined, info.dataFolder, 'explorer')}>Open</Button></Row>
+      <Maintenance />
       <Row label="Versions"><Button onClick={() => openDialog({ kind: 'status' })}>Show</Button></Row>
     </>
   )

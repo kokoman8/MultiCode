@@ -1,0 +1,20 @@
+# MultiCode changelog
+
+## Unreleased
+
+- Open Setup on first launch, detect Claude Code, Codex and cswap, and check provider logins.
+- Check for Windows releases on demand or opt into automatic checks. Download the installer inside MultiCode and confirm before quitting.
+- Back up portable preferences and review which fields will change before restoring.
+- Add Windows build and test automation, a signing requirement for release tags, privacy notes and issue forms.
+
+## 0.1.1 · 31 December 2026
+
+[Windows release](https://github.com/kokoman8/MultiCode/releases/tag/v0.1.1)
+
+- Keep Claude chats active during tracked background tasks. Include waiting time in the final duration and defer completion notifications.
+
+## 0.1.0 · 31 December 2026
+
+[First public release](https://github.com/kokoman8/MultiCode/releases/tag/v0.1.0)
+
+- Windows x64 workspace with Claude Code, Codex, context handoffs, local Git review, terminal and browser panes, and optional cswap account switching.
