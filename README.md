@@ -87,9 +87,10 @@ To build your own installer, stop the dev process and run `npm.cmd run dist`. Lo
 
 ## Roadmap
 
-- Gemini CLI support
 - Google Antigravity CLI support
-- Open-source coding CLIs, with community input on which to support first
+- Open-source coding CLIs, starting with OpenCode
+- Grok CLI support
+- macOS support, starting with Apple silicon
 
 ## Help test MultiCode
 
