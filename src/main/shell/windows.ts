@@ -65,6 +65,8 @@ export class Windows {
     const window = new BrowserWindow({
       ...size,
       ...(place?.bounds && onScreen(place.bounds) ? place.bounds : {}),
+      // Hosted Windows runners may have a smaller desktop than the test viewport.
+      enableLargerThanScreen: hidden,
       minWidth: 560,
       minHeight: 420,
       show: false,
@@ -81,7 +83,13 @@ export class Windows {
     if (place?.maximized) window.maximize()
     this.all.add(window)
     window.webContents.on('did-finish-load', () => window.webContents.setZoomFactor(this.settings().zoom))
-    window.once('ready-to-show', () => this.reveal(window))
+    window.once('ready-to-show', () => {
+      this.reveal(window)
+      if (hidden) {
+        const { width, height } = place?.bounds ?? size
+        window.setSize(width, height)
+      }
+    })
     const remember = (): void => {
       if (window.isDestroyed() || window.isMinimized()) return
       this.places.update((p) => (p[key] = { bounds: window.getNormalBounds(), maximized: window.isMaximized() }))

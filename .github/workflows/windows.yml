@@ -14,10 +14,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
@@ -44,14 +44,24 @@ jobs:
       - name: Exercise packaged application
         shell: pwsh
         run: |
+          # Use a canonical path outside the checkout. Git expands Windows 8.3 usernames.
+          $env:TEMP = $env:RUNNER_TEMP
+          $env:TMP = $env:RUNNER_TEMP
           $env:PACKED = (Resolve-Path release/win-unpacked/MultiCode.exe).Path
           node tests/e2e/run.mjs --maxWorkers=2 --testTimeout=120000 --hookTimeout=120000
+      - name: Keep failed mock screens
+        if: failure() && github.event_name == 'push'
+        uses: actions/upload-artifact@v6
+        with:
+          name: failed-test-screens
+          path: test-output/shots/failed-*.png
+          retention-days: 2
       - name: Hash installer
         shell: pwsh
         run: |
           $installer = Get-Item release/MultiCode-Setup-*.exe
           "$((Get-FileHash $installer.FullName).Hash.ToLower())  $($installer.Name)" | Set-Content release/SHA256SUMS.txt -Encoding ascii
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: MultiCode-windows-x64
           path: |
