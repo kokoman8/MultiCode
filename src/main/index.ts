@@ -42,7 +42,7 @@ app.setName('MultiCode')
 app.setAppUserModelId('dev.jonas.switchboard')
 // The app was called Switchboard at first. Its data stays where it is, and so do
 // the names inside chats and settings, so everything from before keeps working.
-app.setPath('userData', (testMode && process.env['SWITCHBOARD_DATA']) || join(app.getPath('appData'), 'Switchboard'))
+app.setPath('userData', (testMode && process.env['SWITCHBOARD_DATA']) || join(app.getPath('appData'), process.argv.includes('--acp-preview') ? 'MultiCode-ACP-Preview' : 'Switchboard'))
 // The SDK's own helpers have to look in the same place as everything else.
 if (testMode && process.env['SWITCHBOARD_CLAUDE_HOME']) process.env['CLAUDE_CONFIG_DIR'] = claudeHome
 

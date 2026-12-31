@@ -11,6 +11,7 @@ import { HandoffDialog } from './Handoff.tsx'
 import { RewindDialog } from './Rewind.tsx'
 
 const ConnectionDialog = lazy(() => import('./ConnectionDialog.tsx'))
+const AcpDialog = lazy(() => import('./AcpDialog.tsx'))
 const TerminalDialog = lazy(() => import('./TerminalDialog.tsx').then((m) => ({ default: m.TerminalDialog })))
 const SettingsDialog = lazy(() => import('./settings/Settings.tsx').then((m) => ({ default: m.SettingsDialog })))
 
@@ -34,6 +35,7 @@ const draw = (d: Dialog): ReactNode => {
     case 'text': return <TextDialog dialog={d} />
     case 'voice': return <VoiceDialog dialog={d} />
     case 'connection': return <ConnectionDialog dialog={d} />
+    case 'acp': return <AcpDialog cwd={d.cwd} />
     case 'terminal': return <TerminalDialog dialog={d} />
     case 'choose': return <ChooseDialog dialog={d} />
   }

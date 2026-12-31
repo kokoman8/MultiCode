@@ -58,6 +58,10 @@ type Schemas = { [K in CallName]: z.ZodType<In<K>, unknown> }
 const as = (schema: z.ZodType): any => schema
 
 export const SCHEMAS: Schemas = {
+  'acp.start': as(z.object({ agent: z.enum(['agy','opencode','grok']), cwd: path })),
+  'acp.prompt': as(z.object({ prompt: z.string().min(1).max(100000) })),
+  'acp.answer': as(z.object({ key: z.number().int(), allow: z.boolean() })),
+  'acp.stop': none,
   'voice.speak': as(z.object({ text: z.string().min(1).max(100000) })), 'voice.listen': none, 'voice.cancel': none,
   'app.info': none, 'app.openExternal': as(z.object({ url })), 'app.theme': as(z.object({ bar: z.string().regex(/^#[0-9a-f]{6}$/i), symbol: z.string().regex(/^#[0-9a-f]{6}$/i) })), 'app.quit': none,
   'window.open': as(z.object({ sessionId: id, pane: short.optional() })),

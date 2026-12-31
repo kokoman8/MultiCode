@@ -165,6 +165,10 @@ export interface SiteApproval {
 }
 
 export interface Calls {
+  'acp.start': { in: { agent: import('./acp.ts').Agent; cwd: string }; out: void }
+  'acp.prompt': { in: { prompt: string }; out: void }
+  'acp.answer': { in: { key: number; allow: boolean }; out: void }
+  'acp.stop': { in: void; out: void }
   'voice.speak': { in: { text: string }; out: void }
   'voice.listen': { in: void; out: string }
   'voice.cancel': { in: void; out: void }
@@ -316,6 +320,7 @@ export interface Calls {
 }
 
 export interface Events {
+  acp: import('./acp.ts').AgentEvent
   session: SessionUpdate
   rows: { rows: SessionRow[]; groups: Group[]; ready: boolean }
   settings: Settings
@@ -341,6 +346,7 @@ export type In<K extends CallName> = Calls[K]['in']
 export type Out<K extends CallName> = Calls[K]['out']
 
 const calls: Record<CallName, true> = {
+  'acp.start': true, 'acp.prompt': true, 'acp.answer': true, 'acp.stop': true,
   'voice.speak': true, 'voice.listen': true, 'voice.cancel': true,
   'app.info': true, 'app.openExternal': true, 'app.theme': true, 'app.quit': true,
   'window.open': true, 'window.viewing': true, 'window.dockPane': true,
@@ -373,7 +379,7 @@ const calls: Record<CallName, true> = {
 }
 
 const events: Record<EventName, true> = {
-  session: true, rows: true, settings: true, accounts: true, codex: true, capabilities: true, notice: true, show: true, terminal: true,
+  session: true, rows: true, settings: true, accounts: true, codex: true, capabilities: true, notice: true, show: true, acp: true, terminal: true,
   terminals: true, browser: true, picked: true, pane: true, menu: true, pr: true
 }
 

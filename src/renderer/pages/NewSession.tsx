@@ -140,7 +140,10 @@ export function NewSession({ folder, environment, text }: { folder?: string; env
       className="new-session" ref={root} onDragOver={(e) => canAttach(e.dataTransfer) && e.preventDefault()}
       onDrop={(e) => canAttach(e.dataTransfer) && (e.preventDefault(), void attachDrop('new', e.dataTransfer))}
     >
-      <Bar first last><span className="page-title muted">New session</span><span className="grow drag" /></Bar>
+      <Bar first last><span className="page-title muted">New session</span><span className="grow drag" /><button className="text-button" onClick={async () => {
+        const cwd = place || await attempt(call('files.pickFolder', { title: 'Choose a trusted folder for the agent' }))
+        if (cwd) openDialog({ kind: 'acp', cwd })
+      }}>ACP preview</button></Bar>
       <div className="new-body">
         <div className="new-top"><h1 className="greeting">{greeting(name, waiting.filter((r) => r.status === 'waiting').length, now.getHours(), now.getDate())}</h1></div>
         <Composer

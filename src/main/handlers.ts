@@ -1,4 +1,7 @@
 // What happens for each call from the interface.
+import { Acp, executable } from './engine/acp.ts'
+import { agents } from '../shared/acp.ts'
+import { isAbsolute } from 'node:path'
 import { Dictation } from './services/dictation.ts'
 import { connectionCommand } from './services/connections.ts'
 import { existsSync } from 'node:fs'
@@ -102,6 +105,7 @@ export function handlers(s: Services): Handlers {
     return found.filter((w) => w.exists)
   }
 
+  const previews = new Map<number, { agent: Acp; stop: () => void }>()
   const voice = async <T>(from: WebContents, start: (id: number) => Promise<T>): Promise<T> => {
     const id = from.id
     const cancel = (): void => dictation.cancel(id)
@@ -116,6 +120,33 @@ export function handlers(s: Services): Handlers {
   }
 
   return {
+    'acp.start': ({ agent, cwd }, from) => {
+      if (!isAbsolute(cwd)) throw new Error('Choose a local folder')
+      const fake = testMode && process.env.SWITCHBOARD_ACP
+      const file = fake ? 'node' : executable(agent)
+      const id = from.id
+      previews.get(id)?.stop()
+      const stop = (): void => {
+        session.close()
+        previews.delete(id)
+        from.removeListener('destroyed', stop)
+        from.removeListener('did-start-navigation', stop)
+      }
+      const session = new Acp(file, fake ? [fake, agent, ...agents[agent].args] : agents[agent].args, cwd, event => {
+        if (!from.isDestroyed()) from.send('event:acp', event)
+        if (event.kind === 'error') stop()
+      })
+      previews.set(id, { agent: session, stop })
+      from.once('destroyed', stop)
+      from.once('did-start-navigation', stop)
+    },
+    'acp.prompt': ({ prompt }, from) => {
+      const session = previews.get(from.id)
+      if (!session) throw new Error('Reconnect the agent')
+      session.agent.prompt(prompt)
+    },
+    'acp.answer': ({ key, allow }, from) => previews.get(from.id)?.agent.answer(key, allow),
+    'acp.stop': (_, from) => previews.get(from.id)?.stop(),
     'voice.speak': ({ text }, from) => voice(from, id => dictation.speak(id, text)),
     'voice.listen': (_, from) => voice(from, id => dictation.start(id)),
     'voice.cancel': (_, from) => dictation.cancel(from.id),

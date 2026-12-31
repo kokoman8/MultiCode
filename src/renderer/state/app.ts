@@ -37,6 +37,7 @@ export type Dialog =
   /** A terminal with a command typed in; I run it myself. */
   | { kind: 'voice'; draftKey: string }
   | { kind: 'connection'; mode: 'ssh' | 'wsl' | 'remote'; provider: Provider; folder?: string }
+  | { kind: 'acp'; cwd: string }
   | { kind: 'terminal'; title: string; text: string; command: string; done?(): void }
   | { kind: 'choose'; title: string; text?: string; options: { id: string; label: string; tone?: 'primary' | 'danger' }[]; done(id: string | undefined): void }
 

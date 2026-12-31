@@ -1,5 +1,7 @@
 # MultiCode
 
+> **Experimental branch.** [Test Antigravity, OpenCode or Grok](docs/acp-preview.md) in a temporary chat. The stable Windows installer does not include this preview.
+
 **One Windows workspace for Claude Code and OpenAI Codex.** Ask about a project, review the patch beside the conversation, run a test in the terminal and hand the next step to another model. Bring your own CLI login. No MultiCode account required.
 
 [Get started](#get-started) · [Set up account switching](docs/accounts.md) · [Help test MultiCode](CONTRIBUTING.md) · [Roadmap](#roadmap)
