@@ -220,3 +220,19 @@ test('all accounts together, with an estimate for the month, and tokens of all c
   await page.locator('.all-tokens').scrollIntoViewIfNeeded()
   await w.shot('usage-tokens')
 })
+
+test('a Codex timeout keeps ChatGPT and last known limits visible', async () => {
+  await w.page.keyboard.press('Escape')
+  const menu = w.page.locator('.usage-popover')
+  await w.page.locator('[data-account="usage"]').click()
+  await menu.getByText('ChatGPT', { exact: false }).first().waitFor()
+  await w.main(({ windows }) => windows.emit('codex', {
+    status: 'error', message: 'workspace routing discovery timed out', plan: 'Plus', models: [], measuredAt: Date.now(),
+    limits: [{ key: 'five_hour', label: 'Cached limit', pct: 42, windowMs: 18000000, resetsAt: Date.now() + 3600000 }]
+  }))
+  await menu.getByText(/Last known usage/).waitFor()
+  expect(await menu.innerText()).toContain('42%')
+  await menu.getByRole('button', { name: 'Retry' }).click()
+  await menu.getByText(/Last known usage/).waitFor({ state: 'detached' })
+  expect(await menu.innerText()).toContain('ChatGPT')
+})

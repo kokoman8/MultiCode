@@ -10,6 +10,7 @@ export class Codex {
   private state: CodexState = { status: 'loading', limits: [], models: [] }
   private skills: { name: string; description: string }[] = []
   private reading: Promise<CodexState> | undefined
+  private retry?: NodeJS.Timeout
   private at = 0
   private readonly changed: (state: CodexState) => void
 
@@ -22,6 +23,11 @@ export class Codex {
   }
 
   private set(state: CodexState): CodexState {
+    clearTimeout(this.retry)
+    if (state.status === 'error' || (state.status === 'ok' && state.message && !state.limits.length)) {
+      this.retry = setTimeout(() => void this.read(true), 60_000)
+      this.retry.unref()
+    }
     this.state = state
     this.changed(state)
     return state

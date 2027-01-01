@@ -67,9 +67,13 @@ function UsagePopover({ account, codex, onDone }: { account: Account | undefined
       {state.allExhausted && <AllUsed />}
       {account?.limits.map((l) => <LimitRow key={l.key} limit={l} />)}
       {(!account || account.limits.length === 0) && <div className="muted">{state.message ?? account?.message ?? (state.status === 'loading' ? 'Reading the limits' : 'There are no numbers for this account yet.')}</div>}
-      {codex.status === 'ok' && codex.limits.length > 0 && (
+      {(codex.status === 'ok' || codex.status === 'error') && (
         <>
           <div className="usage-head second"><b>ChatGPT</b>{codex.plan && <span className="muted"> · {codex.plan}</span>}</div>
+          {(codex.status === 'error' || !codex.limits.length) && <div className="muted">
+            {codex.limits.length ? 'Last known usage' + (codex.measuredAt ? ' (' + age(codex.measuredAt, Date.now()) + ')' : '') : 'Usage unavailable'}
+            {' '}<button className="text-button" onClick={() => void attempt(call('codex.get', { refresh: true }))}>Retry</button>
+          </div>}
           {codex.limits.map((l) => <LimitRow key={l.key} limit={l} />)}
         </>
       )}

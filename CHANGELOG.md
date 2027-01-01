@@ -4,6 +4,7 @@
 
 [Windows release](https://github.com/kokoman8/MultiCode/releases/tag/v0.1.3) (unsigned)
 
+- Keep ChatGPT visible after a usage refresh timeout, label cached limits and retry automatically.
 - Fix Claude resume failures after rewinding or forking a conversation containing Codex messages.
 - Recover saved Codex rewind points using the preceding Claude message. If the rewind predates Claude, start with fresh context without automatically forwarding Codex history.
 

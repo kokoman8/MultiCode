@@ -106,6 +106,10 @@ export function UsagePage(): ReactNode {
       {account && !account.active && <p className="muted">This account is not in use now.</p>}
       <p className="muted small-text">The mark shows where you would be at an even pace. Left of it, you have room; right of it, you use more than an even share.</p>
       <Title>ChatGPT {codex.plan && <Chip>{codex.plan}</Chip>}</Title>
+      {codex.status === 'error' && codex.limits.length > 0 && <>
+        <p className="muted">Last known usage{codex.measuredAt ? ' (' + age(codex.measuredAt, Date.now()) + ')' : ''}</p>
+        <div className="limits">{codex.limits.map(l => <LimitRow key={l.key} limit={l} full />)}</div>
+      </>}
       {codex.status === 'ok' ? codex.limits.length ? <div className="limits">{codex.limits.map((l) => <LimitRow key={l.key} limit={l} full />)}</div> : <p className="muted">Codex reports no limits for this account.</p> : <p className="muted">{{ loading: 'Asking Codex', missing: 'Codex is not installed.', 'signed-out': 'Codex is not signed in. Run “codex login” in a terminal.', error: codex.message ?? 'Codex did not answer.' }[codex.status]}</p>}
       <AllTokens />
     </>
