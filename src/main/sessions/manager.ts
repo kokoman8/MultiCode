@@ -419,6 +419,24 @@ export class Manager {
     return chat.starting
   }
 
+  // Codex message IDs belong to the combined UI timeline, never to Claude's
+  // transcript. Older builds saved them as resumeSessionAt after a rewind.
+  private async claudeBoundary(entry: Entry, at: string): Promise<string | undefined> {
+    const own = (await this.log.read(entry.id)).find(i => i.provider === 'codex' && (i.id === at || ('uuid' in i && i.uuid === at)))
+    if (!own && !at.startsWith('msg_')) return at
+    if (!own) throw new Error('Cannot locate this Codex message. Choose another rewind point.')
+    const parts = await this.parts(entry, entry.id)
+    if (!parts.length) return undefined
+    // Only the active Claude transcript can supply a valid native resume ID.
+    const reader = this.reader(parts.slice(0, 1), undefined)
+    for (;;) {
+      const page = await reader.previous()
+      const previous = page.items.findLast(i => i.at <= own.at && 'uuid' in i && i.uuid)
+      if (previous && 'uuid' in previous) return previous.uuid
+      if (!page.more) return undefined
+    }
+  }
+
   private async startEngine(chat: Chat): Promise<Engine> {
     const entry = chat.side ? undefined : this.catalog.entry(chat.id)
     const meta = this.metaOf(chat)
@@ -452,15 +470,20 @@ export class Manager {
       if (entry?.codexId) options.resume = { id: entry.codexId }
       engine = this.host.codex(options, this.events(chat, 'codex'), chat.id)
     } else {
-      if (chat.side) {
+      const saved = entry?.branch?.at ?? entry?.rewoundTo
+      const boundary = entry && saved ? await this.claudeBoundary(entry, saved) : undefined
+      if (saved && !boundary) {
+        options.newId = randomUUID()
+        this.note(chat, 'info', 'This rewind predates the first Claude message. Claude starts with fresh context. Earlier Codex messages are not sent automatically.')
+      } else if (chat.side) {
         options.sideChat = true
         const of = this.catalog.entry(chat.side.of)
         const parent = of.branch?.from ?? of.claudeId ?? chat.side.of
         if (await this.catalog.findFile(parent)) options.resume = { id: parent, fork: true }
       } else if (entry?.branch) {
-        options.resume = { id: entry.branch.from, fork: true, ...(entry.branch.at ? { at: entry.branch.at } : {}) }
+        options.resume = { id: entry.branch.from, fork: true, ...(boundary ? { at: boundary } : {}) }
         options.newId = randomUUID()
-      } else if (file && entry?.claudeId) options.resume = { id: entry.claudeId, ...(entry.rewoundTo ? { at: entry.rewoundTo } : {}) }
+      } else if (file && entry?.claudeId) options.resume = { id: entry.claudeId, ...(boundary ? { at: boundary } : {}) }
       else options.newId = entry?.claudeId ?? randomUUID()
       engine = this.claude(options, chat)
     }
@@ -872,9 +895,10 @@ export class Manager {
     }
     const claudeId = source.branch?.from ?? source.claudeId
     const until = at ?? source.branch?.at ?? source.rewoundTo
-    if (claudeId && (await this.catalog.findFile(claudeId))) {
+    const boundary = claudeId && until ? await this.claudeBoundary(source, until) : undefined
+    if (claudeId && (!until || boundary) && (await this.catalog.findFile(claudeId))) {
       fresh.claudeId = randomUUID()
-      fresh.branch = { from: claudeId, ...(until ? { at: until } : {}) }
+      fresh.branch = { from: claudeId, ...(boundary ? { at: boundary } : {}) }
       if (source.earlier) fresh.earlier = source.earlier
     }
     // A Codex thread cannot be shared; its messages come along and are handed over with the next one.
@@ -913,15 +937,18 @@ export class Manager {
     if (input.chat) {
       const index = chat.timeline.items.findIndex((i) => i.type === 'user' && (i.uuid === input.uuid || i.id === input.uuid))
       if (index < 0) return { possible: false, files: [], error: 'This message is no longer in the chat.' }
-      const before = [...chat.timeline.items.slice(0, index)].reverse().find((i) => 'uuid' in i && i.uuid)
+      const before = chat.timeline.items.slice(0, index).findLast(i => 'uuid' in i && i.uuid)
+      const boundary = before && 'uuid' in before && before.uuid
+        ? await this.claudeBoundary(this.catalog.entry(input.id), before.uuid) : undefined
       await this.release(chat)
       this.catalog.change(input.id, (e) => {
-        if (before && 'uuid' in before && before.uuid) {
-          if (e.branch) e.branch.at = before.uuid
-          else e.rewoundTo = before.uuid
+        if (boundary) {
+          if (e.branch) e.branch.at = boundary
+          else e.rewoundTo = boundary
         } else {
           // Nothing comes before the first message: the chat starts over under a new number.
           e.claudeId = randomUUID()
+          delete e.rewoundTo
           delete e.branch
           delete e.earlier
         }

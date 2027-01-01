@@ -1,6 +1,6 @@
 # Windows builds and signing
 
-The [Windows workflow](../.github/workflows/windows.yml) runs on pull requests, pushes to main, version tags and manual dispatch. It uses a Windows runner, Node 24, locked dependencies, type checks, unit tests and the packaged Electron suite with stand-in CLIs. Download the installer and SHA256SUMS.txt from the successful run. Release tags require signing except for the explicitly unsigned v0.1.2 build. Workflow artifacts are for testing until a maintainer publishes a release.
+The [Windows workflow](../.github/workflows/windows.yml) runs on pull requests, pushes to main, version tags and manual dispatch. It uses a Windows runner, Node 24, locked dependencies, type checks, unit tests and the packaged Electron suite with stand-in CLIs. Download the installer and SHA256SUMS.txt from the successful run. Release tags require signing except for the explicitly unsigned v0.1.2 and v0.1.3 builds. Workflow artifacts are for testing until a maintainer publishes a release.
 
 ## Configure a signing identity
 
@@ -13,7 +13,7 @@ The maintainer must supply a trusted Windows code-signing identity. The current 
 ## Publish a version
 
 1. Update package.json, package-lock.json and the changelog together. Push the reviewed commit to main.
-2. Push a matching tag such as `v0.1.3`. Missing signing credentials, invalid signatures or test failures block the release artifact.
+2. Push a matching tag such as `v0.1.4`. Missing signing credentials, invalid signatures or test failures block the release artifact.
 3. Review the tagged run. Attach the exact `MultiCode-Setup-<version>.exe` and `SHA256SUMS.txt` to a draft GitHub release. Compare the uploaded SHA-256 with the build output before marking it latest.
 4. Test updating from a previous updater-enabled build on a disposable Windows profile. Version 0.1.1 and earlier require manual installation.
 

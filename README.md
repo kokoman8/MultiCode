@@ -22,7 +22,7 @@ Chat history and settings can contain local paths, code and messages. Tools, bro
 
 ## Setup, updates and preferences
 
-Install [0.1.2](https://github.com/kokoman8/MultiCode/releases/tag/v0.1.2) manually to enable future update checks. This Windows build is unsigned.
+On 0.1.1 or earlier, install the [latest version](https://github.com/kokoman8/MultiCode/releases/latest) manually to enable update checks. This Windows build is unsigned.
 
 - **Settings > Setup** checks installed CLIs and logins. The guide opens automatically with a new profile.
 - **Settings > App > Check for updates** looks for a newer stable Windows release. Turn on automatic checks for a notification at startup or during daily checks. Choose **Download and install**, finish active work, then confirm. Reopen MultiCode from Start after installation.

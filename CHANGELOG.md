@@ -1,5 +1,12 @@
 # MultiCode changelog
 
+## 0.1.3
+
+[Windows release](https://github.com/kokoman8/MultiCode/releases/tag/v0.1.3) (unsigned)
+
+- Fix Claude resume failures after rewinding or forking a conversation containing Codex messages.
+- Recover saved Codex rewind points using the preceding Claude message. If the rewind predates Claude, start with fresh context without automatically forwarding Codex history.
+
 ## 0.1.2
 
 [Windows release](https://github.com/kokoman8/MultiCode/releases/tag/v0.1.2) (unsigned)
