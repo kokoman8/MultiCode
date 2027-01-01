@@ -138,7 +138,10 @@ export function Screen({ info, chatId, shown }: { info: TerminalInfo; chatId?: s
   }, [dark])
   useEffect(() => {
     if (!shown) return
-    requestAnimationFrame(() => (fit.current?.fit(), term.current?.focus()))
+    // Never steal focus back from a composer selected before the next frame.
+    term.current?.focus()
+    const frame = requestAnimationFrame(() => fit.current?.fit())
+    return () => cancelAnimationFrame(frame)
   }, [shown])
   const attachPicked = (): void => {
     if (!chatId) return
