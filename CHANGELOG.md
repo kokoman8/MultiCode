@@ -1,5 +1,13 @@
 # MultiCode changelog
 
+## 0.1.4
+
+[Windows release](https://github.com/kokoman8/MultiCode/releases/tag/v0.1.4) (unsigned)
+
+- Click a chat photo to zoom to twice its displayed size around the clicked area. Click again to fit it to the window.
+- See the model on Claude subagent cards and in the detail pane when the CLI reports it.
+- Keep the newest messages in view when returning to a long chat as message heights settle.
+
 ## 0.1.3
 
 [Windows release](https://github.com/kokoman8/MultiCode/releases/tag/v0.1.3) (unsigned)

@@ -97,6 +97,7 @@ export interface FileCard {
 }
 
 export interface SubagentInfo {
+  model?: string
   taskId?: string
   agentType?: string
   description?: string

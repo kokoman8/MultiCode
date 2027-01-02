@@ -66,6 +66,8 @@ test('a subagent opens in its own pane', async () => {
   await w.ask('agent')
   await w.page.locator('.chat .card').filter({ hasText: 'Find the config files' }).first().click()
   await w.page.waitForSelector('.pane')
+  await w.page.locator('.agent-card').getByText(/Haiku 4.5/).first().waitFor()
+  await w.page.locator('.pane-tools').getByText(/Haiku 4.5/).first().waitFor()
   await w.shot('pane-subagent')
   expect(await w.page.locator('.pane').last().innerText()).toContain('There is one config file')
   await w.page.keyboard.press('Control+\\')

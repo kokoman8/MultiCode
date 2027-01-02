@@ -1,4 +1,5 @@
 // What one subagent does, step by step.
+import { modelName } from '../../shared/models.ts'
 import { Bot, Square } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { TimelineItem } from '../../shared/types.ts'
@@ -39,7 +40,9 @@ export function SubagentPane({ chatId, toolId }: { chatId: string; toolId: strin
   }, [blocks])
   if (!tool && items.length === 0) return <Empty icon={Bot} title="This subagent is gone">Its chat no longer has it.</Empty>
   const prompt = String(tool?.input['prompt'] ?? '')
-  const facts = [sub?.toolUses ? plural(sub.toolUses, 'tool call') : '', sub?.tokens ? `${tokens(sub.tokens)} tokens` : '', tool ? seconds(sub?.durationMs ?? (tool.endedAt ?? now) - tool.at) : ''].filter(Boolean).join(' · ')
+  const reply = items.find(i => i.type === 'text' && i.model)
+  const model = (reply?.type === 'text' && reply.model) || sub?.model
+  const facts = [model ? modelName(model) : running ? 'Checking model' : 'Model unavailable', sub?.toolUses ? plural(sub.toolUses, 'tool call') : '', sub?.tokens ? `${tokens(sub.tokens)} tokens` : '', tool ? seconds(sub?.durationMs ?? (tool.endedAt ?? now) - tool.at) : ''].filter(Boolean).join(' · ')
   return (
     <div className="pane-fill">
       <div className="pane-tools">

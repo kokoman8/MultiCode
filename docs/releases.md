@@ -1,6 +1,6 @@
 # Windows builds and signing
 
-The [Windows workflow](../.github/workflows/windows.yml) runs on pull requests, pushes to main, version tags and manual dispatch. It uses a Windows runner, Node 24, locked dependencies, type checks, unit tests and the packaged Electron suite with stand-in CLIs. Download the installer and SHA256SUMS.txt from the successful run. Release tags require signing except for the explicitly unsigned v0.1.2 and v0.1.3 builds. Workflow artifacts are for testing until a maintainer publishes a release.
+The [Windows workflow](../.github/workflows/windows.yml) runs on pull requests, pushes to main, version tags and manual dispatch. It uses a Windows runner, Node 24, locked dependencies, type checks, unit tests and the packaged Electron suite with stand-in CLIs. Download the installer and SHA256SUMS.txt from the successful run. Release tags require signing except for the explicitly unsigned v0.1.2, v0.1.3 and v0.1.4 builds. Workflow artifacts are for testing until a maintainer publishes a release.
 
 ## Configure a signing identity
 

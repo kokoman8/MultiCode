@@ -136,6 +136,13 @@ export class ClaudeTimeline {
 
   // -------------------------------------------------------------- assistant
 
+  private agentModel(parent: string | undefined, model: string): void {
+    const tool = parent && this.tools.get(parent)
+    if (tool && tool.subagent && model && model !== '<synthetic>' && tool.subagent.model !== model) {
+      this.patchTool(tool, { subagent: { ...tool.subagent, model } })
+    }
+  }
+
   private assistant(message: Raw, at: number, parent?: string): void {
     const body = (message['message'] ?? {}) as Raw
     const blocks: Raw[] = Array.isArray(body['content'])
@@ -143,6 +150,7 @@ export class ClaudeTimeline {
       : [{ type: 'text', text: text(body['content']) }]
     const uuid = text(message['uuid']) || undefined
     const failed = message['error'] ?? (message['isApiErrorMessage'] ? 'api_error' : undefined)
+    this.agentModel(parent, text(body['model']))
     const synthetic = body['model'] === '<synthetic>'
 
     blocks.forEach((block, index) => {
@@ -200,6 +208,7 @@ export class ClaudeTimeline {
       this.patchTool(tool, {
         subagent: {
           status: 'running',
+          model: text(input['model']) || undefined,
           agentType: text(input['subagent_type']) || 'general-purpose',
           description: text(input['description'])
         }
@@ -426,6 +435,7 @@ export class ClaudeTimeline {
     if (!event) return
     const lane = parent ?? ''
     if (event['type'] === 'message_start') {
+      this.agentModel(parent, text(event['message']?.['model']))
       this.streamingMessage[lane] = text(event['message']?.['id'])
       this.streamed.set(this.streamingMessage[lane]!, [])
       if (this.streamed.size > 40) this.streamed.delete(this.streamed.keys().next().value!)

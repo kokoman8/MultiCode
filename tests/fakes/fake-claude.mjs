@@ -256,14 +256,14 @@ class Turn {
 
   async block(block, deltas) {
     const id = messageId()
-    this.event({ type: 'message_start', message: { id, role: 'assistant', model, content: [], usage } })
+    this.event({ type: 'message_start', message: { id, role: 'assistant', model: this.lane ? 'claude-haiku-4-5' : model, content: [], usage } })
     const empty = block.type === 'text' ? { type: 'text', text: '' } : block.type === 'thinking' ? { type: 'thinking', thinking: '' } : { ...block, input: {} }
     this.event({ type: 'content_block_start', index: 0, content_block: empty })
     for (const delta of deltas) {
       this.event({ type: 'content_block_delta', index: 0, delta })
       await this.pause(Number(process.env.FAKE_DELAY ?? 4))
     }
-    const message = { id, type: 'message', role: 'assistant', model, content: [block], stop_reason: null, usage }
+    const message = { id, type: 'message', role: 'assistant', model: this.lane ? 'claude-haiku-4-5' : model, content: [block], stop_reason: null, usage }
     const uuid = keep('assistant', message, this.lane ? { isSidechain: true, parentUuid: null } : {})
     emit({ type: 'assistant', message, parent_tool_use_id: this.lane, uuid })
     this.event({ type: 'content_block_stop', index: 0 })

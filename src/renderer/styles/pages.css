@@ -947,11 +947,14 @@
 
 .image-stage {
   display: flex;
+  min-width: 0;
   max-width: 94vw;
   max-height: 86vh;
 }
 
 .image-stage img {
+  flex: none;
+  max-width: 94vw;
   max-height: 86vh;
   border-radius: 10px;
   object-fit: contain;
@@ -959,6 +962,7 @@
 }
 
 .image-stage.full {
+  overscroll-behavior: contain;
   overflow: auto;
 }
 

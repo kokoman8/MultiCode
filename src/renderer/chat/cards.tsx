@@ -1,4 +1,5 @@
 // Cards inside the chat: questions, plans, subagents, files, widgets, follow-up tasks.
+import { modelName } from '../../shared/models.ts'
 import { Bot, Check, ChevronDown, ChevronRight, Circle, CircleCheck, CircleDot, CircleX, ClipboardList, ExternalLink, File, FileText, Globe, Image as ImageIcon, MessageCircleQuestion, PanelRightOpen, Square, X } from 'lucide-react'
 import { memo, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Attachment, FileCard, ImageRef, TodoItem, ToolItem } from '../../shared/types.ts'
@@ -99,7 +100,8 @@ export function AgentCard({ tool }: { tool: ToolItem }): ReactNode {
   const title = sub?.description ?? (str(tool.input['description']) || 'Subagent')
   const type = sub?.agentType ?? str(tool.input['subagent_type'])
   const bad = sub?.status === 'failed' || (!sub && tool.status === 'error')
-  const facts = [sub?.toolUses ? plural(sub.toolUses, 'tool call') : '', sub?.tokens ? `${tokens(sub.tokens)} tokens` : '', took !== undefined && took > 900 ? seconds(took) : ''].filter(Boolean)
+  const model = sub?.model
+  const facts = [model ? modelName(model) : running ? 'Checking model' : 'Model unavailable', sub?.toolUses ? plural(sub.toolUses, 'tool call') : '', sub?.tokens ? `${tokens(sub.tokens)} tokens` : '', took !== undefined && took > 900 ? seconds(took) : ''].filter(Boolean)
   return (
     <div className="card agent-card">
       <button type="button" className="agent-line" onClick={() => chatId && showPane(chatId, 'subagent', tool.id, title)}>

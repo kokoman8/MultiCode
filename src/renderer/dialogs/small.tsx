@@ -1,6 +1,6 @@
 // Short questions and viewers.
 import { ChevronLeft, ChevronRight, GitBranch, X } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Provider } from '../../shared/types.ts'
 import { CopyButton } from '../chat/Markdown.tsx'
 import { call } from '../lib/api.ts'
@@ -52,9 +52,16 @@ export function TextDialog({ dialog: d }: Of<'text'>): ReactNode {
 
 export function ImageDialog({ dialog: d }: Of<'image'>): ReactNode {
   const [at, setAt] = useState(d.at)
-  const [full, setFull] = useState(false)
+  const stage = useRef<HTMLDivElement>(null)
+  const [zoom, setZoom] = useState<{ width: number; height: number; x: number; y: number }>()
+  useLayoutEffect(() => {
+    const box = stage.current
+    if (!box) return
+    box.scrollLeft = zoom ? zoom.x - box.clientWidth / 2 : 0
+    box.scrollTop = zoom ? zoom.y - box.clientHeight / 2 : 0
+  }, [zoom])
   const image = d.images[at]
-  const step = (by: number): void => (setFull(false), setAt((n) => (n + by + d.images.length) % d.images.length))
+  const step = (by: number): void => (setZoom(undefined), setAt((n) => (n + by + d.images.length) % d.images.length))
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') step(e.key === 'ArrowRight' ? 1 : -1)
@@ -64,7 +71,19 @@ export function ImageDialog({ dialog: d }: Of<'image'>): ReactNode {
   }, [])
   return (
     <DialogFrame title={image?.name ?? 'Image'} bare className="image-dialog" onClose={() => closeDialog(d)}>
-      <div className={cx('image-stage', full && 'full')} onClick={(e) => e.target === e.currentTarget && closeDialog(d)}>{image && <img src={image.src} alt={image.name ?? 'Image'} onClick={() => setFull(!full)} />}</div>
+      <div ref={stage} className={cx('image-stage', zoom && 'full')} onClick={(e) => e.target === e.currentTarget && closeDialog(d)}>
+        {image && <img src={image.src} alt={image.name ?? 'Image'} draggable={false}
+          style={zoom && { width: zoom.width, height: zoom.height }}
+          onClick={e => {
+            if (zoom) return setZoom(undefined)
+            const img = e.currentTarget
+            const rect = img.getBoundingClientRect()
+            if (!img.naturalWidth || !rect.width || !rect.height) return
+            const width = img.clientWidth * 2
+            const height = img.clientHeight * 2
+            setZoom({ width, height, x: (e.clientX - rect.left) / rect.width * width, y: (e.clientY - rect.top) / rect.height * height })
+          }} />}
+      </div>
       <div className="image-bar"><span className="cut">{image?.name}</span>{d.images.length > 1 && <span className="muted">{at + 1} of {d.images.length}</span>}</div>
       <IconButton icon={X} size={18} label="Close" className="image-close" onClick={() => closeDialog(d)} />
       {d.images.length > 1 && <><IconButton icon={ChevronLeft} size={22} label="Previous image" className="image-step left" onClick={() => step(-1)} /><IconButton icon={ChevronRight} size={22} label="Next image" className="image-step right" onClick={() => step(1)} /></>}

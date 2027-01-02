@@ -129,7 +129,17 @@ describe('chats', () => {
     })
     await expect.poll(async () => (await scroll(), w.page.getByText('Line 0 of the story', { exact: true }).count()), { timeout: 20_000, interval: 200 }).toBe(1)
     await w.page.getByRole('button', { name: /newest|bottom|latest|end/i }).first().click()
-    await expect.poll(() => w.page.getByText('Line 699 of the story').isVisible()).toBe(true)
+    const gap = () => w.page.locator('.transcript').evaluate(box => box.scrollHeight - box.clientHeight - box.scrollTop)
+    await expect.poll(gap).toBeLessThan(2)
+    await w.open('Plan the beds')
+    await w.open('Long story')
+    await w.page.getByText('Line 699 of the story').waitFor()
+    await expect.poll(gap).toBeLessThan(2)
+    await w.page.locator('.transcript').evaluate(box => {
+      box.querySelector<HTMLElement>('.transcript-inner')!.style.paddingTop = '900px'
+      box.dispatchEvent(new Event('scroll'))
+    })
+    await expect.poll(gap).toBeLessThan(2)
   })
 
   test('V9 V11 V14 V15 V17 older kinds of messages', async () => {

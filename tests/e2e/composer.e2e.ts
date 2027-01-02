@@ -90,6 +90,26 @@ test('attach a file with the + menu, and a pasted picture', async () => {
   await sent.locator('.attachment.picture img').click()
   await w.page.locator('.image-dialog img').waitFor()
   await w.shot('dialog-image')
+  const photo = w.page.locator('.image-dialog img')
+  const size = () => photo.evaluate(img => [img.clientWidth, img.clientHeight])
+  const checkZoom = async () => {
+    const fit = await size()
+    await photo.click()
+    await expect.poll(size).toEqual(fit.map(n => n * 2))
+    await photo.click()
+    await expect.poll(size).toEqual(fit)
+  }
+  await checkZoom()
+  // Also exercise a photo scaled down to the viewport.
+  await photo.evaluate(async el => {
+    const img = el as HTMLImageElement
+    img.src = Object.assign(document.createElement('canvas'), { width: 2400, height: 1600 }).toDataURL()
+    await img.decode()
+  })
+  await checkZoom()
+  await photo.click({ position: { x: 100, y: 100 } })
+  expect(await photo.evaluate(img => img.parentElement!.scrollLeft)).toBe(0)
+  await photo.click({ position: { x: 100, y: 100 } })
   await w.page.keyboard.press('Escape')
   await w.idle()
 })

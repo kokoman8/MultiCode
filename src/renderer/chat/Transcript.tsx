@@ -42,31 +42,48 @@ export function Transcript({ chat, view, children }: { chat: Chat; view: ViewMod
   const running = chat.state.status === 'running' || chat.state.status === 'starting'
   const blocks = useMemo(() => blocksOf(items, view, running), [items, view, running])
 
+  // A delayed scroll event may arrive after estimated row heights have changed.
+  const pinnedTop = useRef(0)
+  const pin = useCallback((box: HTMLElement) => {
+    box.scrollTop = box.scrollHeight
+    pinnedTop.current = box.scrollTop
+  }, [])
+
   const toEnd = useCallback((smooth = false) => {
     const box = scroller.current
     if (!box) return
     stuck.current = true
     setAway(false)
-    box.scrollTo({ top: box.scrollHeight, behavior: smooth ? 'smooth' : 'auto' })
-  }, [])
+    if (smooth) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' })
+    else pin(box)
+  }, [pin])
 
   // Follows new text only while the end is in view.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const box = scroller.current
     if (!box || !inner.current) return
+    pin(box)
     const observer = new ResizeObserver(() => {
-      if (stuck.current) box.scrollTop = box.scrollHeight
+      if (stuck.current) pin(box)
     })
     observer.observe(inner.current)
     observer.observe(box)
     return () => observer.disconnect()
-  }, [])
+  }, [pin])
 
   const onScroll = (): void => {
     const box = scroller.current
     if (!box) return
     const gap = box.scrollHeight - box.scrollTop - box.clientHeight
+    if (stuck.current && gap >= 40 && box.scrollTop === pinnedTop.current) {
+      pin(box)
+      return
+    }
     stuck.current = gap < 40
+    if (stuck.current) {
+      pinnedTop.current = box.scrollTop
+      anchor.current = undefined
+    }
     setAway(gap > 240)
     if (box.scrollTop < 600 && chat.more && !chat.older) older()
   }
@@ -82,7 +99,7 @@ export function Transcript({ chat, view, children }: { chat: Chat; view: ViewMod
   const firstId = items[0]?.id
   useLayoutEffect(() => {
     const box = scroller.current
-    if (box && anchor.current !== undefined) box.scrollTop = box.scrollHeight - anchor.current
+    if (box && !stuck.current && anchor.current !== undefined) box.scrollTop = box.scrollHeight - anchor.current
     anchor.current = undefined
   }, [firstId])
 
